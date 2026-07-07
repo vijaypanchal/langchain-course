@@ -1,15 +1,20 @@
 import os
-from langchain_core.prompts import PromptTemplate
+
 from dotenv import load_dotenv
+from langchain_core.prompts import PromptTemplate
 from langchain_ollama import ChatOllama
+from langchain_openai import ChatOpenAI
+
 load_dotenv()  # Load environment variables from .env file
 
-#MODEL = os.getenv("DEEPSEEK_MODEL");print(f"Using model: {MODEL}")
-#MODEL = os.getenv("QWEN_MODEL");print(f"Using model: {MODEL}")
-#MODEL = os.getenv("SMOLLM_MODEL");print(f"Using model: {MODEL}")
-MODEL = os.getenv("GEMMA_MODEL");print(f"Using model: {MODEL}")
+# MODEL = os.getenv("DEEPSEEK_MODEL");
+# MODEL = os.getenv("QWEN_MODEL");
+# MODEL = os.getenv("SMOLLM_MODEL");
+#MODEL = os.getenv("GEMMA_MODEL")
+#print(f"Using model: {MODEL}")
+#groq_api_key = os.getenv("GROQ_API_KEY")
 
-def main():
+def section_1():
     print("Hello from langchain-course!")
     information = """
     Elon Reeve Musk FRS (/ˈiːlɒn/ EE-lon; born June 28, 1971) is a businessman, known for his leadership of Tesla, SpaceX, X (formerly Twitter), and the Department of Government Efficiency (DOGE). Musk has been the wealthiest person in the world since 2021; as of May 2025, Forbes estimates his net worth to be US$424.7 billion.
@@ -33,17 +38,42 @@ Musk's political activities, views, and statements have made him a polarizing fi
         input_variables=["information"], template=summary_template
     )
 
-    
-
     llm = ChatOllama(temperature=0.9, model=MODEL)
 
-    
     # Below is an example of how to use the prompt template with the LLM to create a chain
-    chain = summary_prompt_template | llm    
+    chain = summary_prompt_template | llm
 
     response = chain.invoke(input={"information": information})
     print(f"Response Content: {response.content}")
 
+
+from langchain.agents import create_agent
+from langchain.tools import tool
+from langchain_core.messages import HumanMessage, SystemMessage
+from langchain_tavily import TavilySearch
+
+
+#llm = ChatOllama(temperature=0.9, model=MODEL)
+from langchain_groq import ChatGroq
+
+# Use the Llama 3 70B model (powerful & free)
+llm = ChatGroq(model="openai/gpt-oss-120b", temperature=0)
+    #api_key=groq_api_key,
+    #model="openai/gpt-oss-120b", 
+    #temperature=0
+#)
+
+tools = [TavilySearch()]
+agent = create_agent(model=llm, tools=tools)
+
+
+def main():
+    print("Starting Section 3")
+    # Example usage of the agent
+    result = agent.invoke(
+        {"messages": HumanMessage(content="Search for the latest news on AI.")}
+    )
+    print(f"Agent Response: {result}")
 
 
 if __name__ == "__main__":
